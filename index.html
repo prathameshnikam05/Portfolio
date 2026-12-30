@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prathamesh Krishna Nikam | High-Voltage Obsidian CS Portfolio</title>
+
+  <!-- Google Fonts: Space Grotesk, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+          colors: {
+            obsidian: '#05070c',
+            obsidianElev: '#0a0f1c',
+            cyanVolt: '#38bdf8',
+            plasma: '#818cf8',
+            violetVolt: '#a855f7',
+            stormWhite: '#f0f9ff',
+          },
+          boxShadow: {
+            'cyan-glow': '0 0 28px -6px rgba(56, 189, 248, 0.45)',
+            'violet-glow': '0 0 28px -6px rgba(168, 85, 247, 0.42)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS: High-Voltage Obsidian
+       ========================================================================== */
+    :root {
+      --bg: #05070c;
+      --bg-elev: #0a0f1c;
+      --surface: rgba(10, 15, 28, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --text: #f0f9ff;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --plasma: #818cf8;
+      --grid-line: rgba(56, 189, 248, 0.04);
+      --flash-color: rgba(186, 230, 253, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      padding-bottom: 34px; /* space for fixed IDE status bar */
+    }
+
+    /* Subtle PCB Blueprint Grid Background */
+    .bg-pcb-grid {
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Glass Card + Animated Electric Conic-Border Sweep on Hover */
+    .electric-card {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
+
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    .electric-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: conic-gradient(from var(--angle, 0deg), transparent 55%, var(--cyan) 74%, var(--violet) 88%, transparent 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .electric-card:hover {
+      border-color: rgba(56, 189, 248, 0.38);
+      box-shadow: 0 14px 36px -14px rgba(56, 189, 248, 0.24);
+    }
+
+    .electric-card:hover::before {
+      opacity: 1;
+      animation: border-sweep 2.8s linear infinite;
+    }
+
+    @keyframes border-sweep {
+      to { --angle: 360deg; }
+    }
+
+    /* Blinking Cursor */
+    .cursor-blink {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.1em;
+      background-color: var(--cyan);
+      margin-left: 3px;
+      vertical-align: middle;
+      box-shadow: 0 0 8px var(--cyan);
+      animation: blink 0.95s step-end infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Sky Illumination Flash on Lightning Strike */
+    #sky-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(circle at 50% 0%, var(--flash-color), transparent 72%);
+      opacity: 0;
+      transition: opacity 0.22s ease-out;
+    }
+
+    /* Top Scroll-Linked Electric Voltage Progress Rail */
+    #voltage-top-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      z-index: 60;
+      background: rgba(148, 163, 184, 0.12);
+      pointer-events: none;
+    }
+    #voltage-top-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, #38bdf8, #818cf8, #a855f7);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Syntax Highlighting */
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-fn { color: #38bdf8; }
+    .tok-str { color: #4ade80; }
+    .tok-num { color: #fb923c; }
+    .tok-type { color: #7dd3fc; }
+    .tok-pp { color: #f472b6; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+
+    /* Boot Preloader Bar */
+    @keyframes charge-voltage {
+      0% { width: 0%; }
+      65% { width: 82%; }
+      100% { width: 100%; }
+    }
+    .voltage-bar-anim {
+      animation: charge-voltage 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #05070c; }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.32); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.65); }
+
+    /* Print Styles — Crisp A4 Resume ONLY */
+    @media print {
+      @page { margin: 10mm; size: A4 portrait; }
+      body { padding-bottom: 0 !important; background: #fff !important; }
+      body * { visibility: hidden !important; }
+      #printable-resume, #printable-resume * { visibility: visible !important; }
+      #printable-resume {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print, #lightning-canvas, #sky-flash, #voltage-top-rail, #preloader, #ide-status-bar { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-pcb-grid antialiased selection:bg-sky-400/30 selection:text-sky-100">
+
+  <!-- Top Electric Voltage Scroll Progress Rail -->
+  <div id="voltage-top-rail" aria-hidden="true">
+    <div id="voltage-top-fill"></div>
+  </div>
+
+  <!-- Full-Viewport Interactive Fractal Lightning Canvas + Sky Flash -->
+  <canvas id="lightning-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <div id="sky-flash" aria-hidden="true"></div>
+
+  <!-- Fast Skippable Boot Preloader (< 1.2s) -->
+  <div id="preloader" class="fixed inset-0 z-[100] bg-[#05070c] flex flex-col items-center justify-center px-6 transition-opacity duration-350">
+    <div class="w-full max-w-sm text-center space-y-5">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-400/40 shadow-cyan-glow">
+        <svg class="w-8 h-8 text-sky-300 animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+        </svg>
+      </div>
+      <div class="font-mono text-xs tracking-wider text-sky-300">
+        INITIALIZING <span class="text-white font-semibold">PKN_PORTFOLIO.EXE</span>...
+      </div>
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/80">
+        <div class="h-full bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 voltage-bar-anim shadow-cyan-glow"></div>
+      </div>
+      <button id="skip-preloader-btn" type="button"
+        class="font-mono text-[11px] uppercase tracking-widest text-slate-400 hover:text-sky-300 transition-colors">
+        Skip →
+      </button>
+    </div>
+  </div>
+
+  <!-- Sticky Glassmorphic Navbar -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 border-b border-transparent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <a href="#hero" class="flex items-center gap-2 shrink-0 group focus:outline-none">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-purple-600 p-[1px] shadow-cyan-glow">
+            <div class="w-full h-full rounded-[11px] bg-[#05070c] flex items-center justify-center">
+              <span class="font-mono text-xs font-bold text-sky-300">&lt;/&gt;</span>
+            </div>
+          </div>
+          <span class="font-mono font-bold text-sm sm:text-base tracking-tight text-stormWhite">
+            &lt;PKN /&gt;
+          </span>
+        </a>
+
+        <!-- Desktop Links (About, Skills, Projects, Education, Contact ONLY) -->
+        <nav class="hidden md:flex items-center gap-1" aria-label="Primary">
+          <a href="#about" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-300 hover:bg-sky-500/10 transition-colors">About</a>
+          <a href="#skills" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-300 hover:bg-sky-500/10 transition-colors">Skills</a>
+          <a href="#projects" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-300 hover:bg-sky-500/10 transition-colors">Projects</a>
+          <a href="#education" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-300 hover:bg-sky-500/10 transition-colors">Education</a>
+          <a href="#contact" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-sky-300 hover:bg-sky-500/10 transition-colors">Contact</a>
+        </nav>
+
+        <!-- Action Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" id="storm-toggle-btn" title="Cycle Storm Mode (AUTO / HIGH / OFF)"
+            class="px-2.5 py-1.5 rounded-xl electric-card font-mono text-[11px] font-semibold text-sky-300 whitespace-nowrap">
+            Storm: <span id="storm-label">AUTO</span>
+          </button>
+
+          <button type="button" id="sfx-toggle-btn" title="Toggle Web Audio Thunder/Zap SFX"
+            class="px-2.5 py-1.5 rounded-xl electric-card font-mono text-[11px] text-slate-300 hover:text-sky-300">
+            <span id="sfx-label">🔇 SFX</span>
+          </button>
+
+          <button type="button" id="open-palette-btn" aria-label="Open Command Palette (Ctrl+K)"
+            class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl electric-card font-mono text-[11px] text-slate-300 hover:text-sky-300">
+            <span>Ctrl+K</span>
+          </button>
+
+          <button type="button" data-open-resume
+            class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold bg-gradient-to-r from-sky-500 to-purple-600 text-white shadow hover:shadow-cyan-glow transition-all active:scale-95">
+            Resume
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle Mobile Menu"
+            class="md:hidden p-2 rounded-xl electric-card text-slate-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden electric-card border-t border-slate-700/40 px-4 pt-2 pb-4 space-y-2">
+      <div class="grid grid-cols-2 gap-1">
+        <a href="#about" class="mobile-nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-sky-500/10 hover:text-sky-300">About</a>
+        <a href="#skills" class="mobile-nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-sky-500/10 hover:text-sky-300">Skills</a>
+        <a href="#projects" class="mobile-nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-sky-500/10 hover:text-sky-300">Projects</a>
+        <a href="#education" class="mobile-nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-sky-500/10 hover:text-sky-300">Education</a>
+        <a href="#contact" class="mobile-nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-sky-500/10 hover:text-sky-300">Contact</a>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="mobile-palette-btn" class="flex-1 py-2 rounded-xl font-mono text-xs electric-card text-slate-200">Ctrl+K Palette</button>
+        <button type="button" data-open-resume class="flex-1 py-2 rounded-xl font-mono text-xs font-semibold bg-gradient-to-r from-sky-500 to-purple-600 text-white">Resume</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+    <!-- ======================================================================
+         1. HERO SECTION (Balanced 2-Column Split with Hero IDE Card)
+         ====================================================================== -->
+    <section id="hero" class="min-h-screen flex items-center pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center w-full">
+        <!-- Left Column -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full electric-card border border-sky-400/35">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-400"></span>
+            </span>
+            <span class="font-mono text-[11px] sm:text-xs font-medium text-sky-300">
+              2nd Year B.Tech CSE • TKIET Warananagar
+            </span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.06]">
+            <span class="bg-gradient-to-r from-sky-300 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+              Prathamesh Krishna Nikam
+            </span>
+          </h1>
+
+          <div class="h-9 sm:h-11 flex items-center justify-center lg:justify-start">
+            <p class="font-mono text-base sm:text-xl text-slate-200">
+              <span class="text-sky-400">&gt;</span>
+              <span id="typewriter-text" class="ml-2 font-semibold"></span><span class="cursor-blink"></span>
+            </p>
+          </div>
+
+          <p class="max-w-2xl mx-auto lg:mx-0 text-sm sm:text-base text-slate-400 leading-relaxed">
+            Seeking a position in a dynamic organization where I can launch my career, develop a strong skill set, and contribute to the company's success by learning and growing within the role.
+          </p>
+
+          <!-- CTAs -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+            <a href="#projects" class="w-full sm:w-auto px-6 py-3 rounded-xl font-semibold text-sm bg-gradient-to-r from-sky-500 to-purple-600 text-white shadow-lg hover:shadow-cyan-glow transition-all">
+              View Projects
+            </a>
+            <button type="button" data-open-resume class="w-full sm:w-auto px-6 py-3 rounded-xl font-semibold text-sm electric-card text-stormWhite hover:border-sky-400/60 transition-all">
+              Printable Resume
+            </button>
+            <a href="#contact" class="w-full sm:w-auto px-6 py-3 rounded-xl font-semibold text-sm electric-card text-sky-300 hover:border-purple-400/60 transition-all">
+              Contact Me
+            </a>
+          </div>
+
+          <!-- Quick Stats Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 max-w-2xl mx-auto lg:mx-0">
+            <div class="electric-card rounded-xl px-3.5 py-2.5 text-center">
+              <div class="font-mono font-bold text-base text-sky-300">9.1 CGPA</div>
+              <div class="text-[11px] text-slate-400">1st Yr B.Tech</div>
+            </div>
+            <div class="electric-card rounded-xl px-3.5 py-2.5 text-center">
+              <div class="font-mono font-bold text-base text-purple-300">86.80%</div>
+              <div class="text-[11px] text-slate-400">SSC (2023)</div>
+            </div>
+            <div class="electric-card rounded-xl px-3.5 py-2.5 text-center">
+              <div class="font-mono font-bold text-base text-indigo-300">72.83%</div>
+              <div class="text-[11px] text-slate-400">HSC (2025)</div>
+            </div>
+            <div class="electric-card rounded-xl px-3.5 py-2.5 text-center">
+              <div class="font-mono font-bold text-base text-emerald-300">Fresher</div>
+              <div class="text-[11px] text-slate-400">Ready to Learn</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Hero IDE Card (prathamesh.c) -->
+        <div class="lg:col-span-5">
+          <div id="hero-ide-card" class="electric-card rounded-2xl overflow-hidden shadow-2xl border border-sky-500/30 bg-[#0a0f1c] text-slate-200">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-[#0f172a] border-b border-slate-800">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="ml-2 font-mono text-xs text-slate-400">prathamesh.c</span>
+              </div>
+              <button id="run-hero-code-btn" type="button"
+                class="px-3 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 font-mono text-[11px] font-semibold hover:bg-sky-500/30 transition-all active:scale-95">
+                Run ⚡
+              </button>
+            </div>
+            <pre class="p-4 sm:p-5 font-mono text-[11px] sm:text-xs leading-relaxed overflow-x-auto"><span class="text-slate-600 select-none"> 1  </span><span class="tok-pp">#include</span> <span class="tok-str">&lt;stdio.h&gt;</span>
+<span class="text-slate-600 select-none"> 2  </span>
+<span class="text-slate-600 select-none"> 3  </span><span class="tok-kw">struct</span> <span class="tok-type">Engineer</span> {
+<span class="text-slate-600 select-none"> 4  </span>    <span class="tok-type">const char</span> *name;
+<span class="text-slate-600 select-none"> 5  </span>    <span class="tok-type">const char</span> *institute;
+<span class="text-slate-600 select-none"> 6  </span>    <span class="tok-type">float</span>       cgpa_yr1;
+<span class="text-slate-600 select-none"> 7  </span>    <span class="tok-type">const char</span> *skills[<span class="tok-num">3</span>];
+<span class="text-slate-600 select-none"> 8  </span>};
+<span class="text-slate-600 select-none"> 9  </span>
+<span class="text-slate-600 select-none">10  </span><span class="tok-type">int</span> <span class="tok-fn">main</span>(<span class="tok-type">void</span>) {
+<span class="text-slate-600 select-none">11  </span>    <span class="tok-kw">struct</span> <span class="tok-type">Engineer</span> pkn = {
+<span class="text-slate-600 select-none">12  </span>        <span class="tok-str">"Prathamesh Krishna Nikam"</span>,
+<span class="text-slate-600 select-none">13  </span>        <span class="tok-str">"TKIET Warananagar"</span>,
+<span class="text-slate-600 select-none">14  </span>        <span class="tok-num">9.1f</span>, { <span class="tok-str">"C"</span>, <span class="tok-str">"Python"</span>, <span class="tok-str">"C++ OOP"</span> }
+<span class="text-slate-600 select-none">15  </span>    };
+<span class="text-slate-600 select-none">16  </span>    <span class="tok-fn">printf</span>(<span class="tok-str">"%s | %.1f CGPA\n"</span>, pkn.name, pkn.cgpa_yr1);
+<span class="text-slate-600 select-none">17  </span>    <span class="tok-fn">printf</span>(<span class="tok-str">"Status: Ready to contribute!\n"</span>);
+<span class="text-slate-600 select-none">18  </span>    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+<span class="text-slate-600 select-none">19  </span>}</pre>
+            <!-- Compact Run Output Drawer -->
+            <div id="hero-console" class="hidden border-t border-sky-500/30 bg-[#05070c] px-4 py-3 font-mono text-[11px] space-y-1">
+              <div class="text-emerald-400">[OK] Compiled prathamesh.c — 0 errors, 0 warnings</div>
+              <div class="text-sky-300">Prathamesh Krishna Nikam | 9.1 CGPA</div>
+              <div class="text-purple-300">Status: Ready to contribute!</div>
+            </div>
+          </div>
+          <p class="text-center font-mono text-[10px] text-slate-500 mt-3">
+            Click anywhere on empty background space to trigger a lightning strike ⚡
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. ABOUT SECTION — MODERN BENTO GRID (#about)
+         ====================================================================== -->
+    <section id="about" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto reveal">
+      <div class="text-center mb-12">
+        <span class="font-mono text-xs uppercase tracking-widest text-sky-400">01 // Profile</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">About Me</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <!-- Career Objective Card -->
+        <div class="md:col-span-7 electric-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-sky-400 uppercase tracking-wider mb-3">Career Objective</div>
+            <blockquote class="text-base sm:text-lg font-medium leading-relaxed text-stormWhite border-l-2 border-sky-400 pl-4 mb-4">
+              "Seeking a position in a dynamic organization where I can launch my career, develop a strong skill set, and contribute to the company's success by learning and growing within the role."
+            </blockquote>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Currently pursuing 2nd Year B.Tech in Computer Science &amp; Engineering at <strong class="text-slate-200">Tatyasaheb Kore Institute of Engineering and Technology (TKIET), Warananagar</strong>.
+          </p>
+        </div>
+
+        <!-- Academic Snapshot Card -->
+        <div class="md:col-span-5 electric-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-4">
+          <div class="font-mono text-xs text-purple-400 uppercase tracking-wider">Academic Snapshot</div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+              <div>
+                <div class="text-sm font-semibold text-stormWhite">1st Year B.Tech (TKIET)</div>
+                <div class="text-xs text-slate-400">2026</div>
+              </div>
+              <span class="font-mono font-bold text-sky-300">9.1 CGPA</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+              <div>
+                <div class="text-sm font-semibold text-stormWhite">HSC Board</div>
+                <div class="text-xs text-slate-400">2025</div>
+              </div>
+              <span class="font-mono font-bold text-indigo-300">72.83%</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+              <div>
+                <div class="text-sm font-semibold text-stormWhite">SSC Board</div>
+                <div class="text-xs text-slate-400">2023</div>
+              </div>
+              <span class="font-mono font-bold text-purple-300">86.80%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Languages Known Card -->
+        <div class="md:col-span-4 electric-card rounded-2xl p-6 flex flex-col justify-between gap-3">
+          <div class="font-mono text-xs text-emerald-400 uppercase tracking-wider">Languages Known</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/25">Marathi</span>
+            <span class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">Hindi</span>
+            <span class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-purple-500/15 text-purple-300 border border-purple-400/25">English</span>
+          </div>
+          <p class="text-xs text-slate-400">Fluent conversational skills across three languages.</p>
+        </div>
+
+        <!-- Base & Profile Card -->
+        <div class="md:col-span-4 electric-card rounded-2xl p-6 flex flex-col justify-between gap-2">
+          <div class="font-mono text-xs text-sky-400 uppercase tracking-wider">Base &amp; Profile</div>
+          <div class="space-y-1.5 text-sm text-slate-300">
+            <div><span class="text-slate-500">Location:</span> Kavathemahankal - 416405, Maharashtra, India</div>
+            <div><span class="text-slate-500">Experience:</span> <span class="text-emerald-300 font-semibold">Fresher</span></div>
+            <div><span class="text-slate-500">DOB:</span> <span class="font-mono text-xs">2007-08-05</span></div>
+          </div>
+        </div>
+
+        <!-- Personal Details Quick Card -->
+        <div class="md:col-span-4 electric-card rounded-2xl p-6 flex flex-col justify-between gap-2">
+          <div class="font-mono text-xs text-purple-400 uppercase tracking-wider">Personal Details</div>
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-300">
+            <div><span class="block text-slate-500">Father's Name</span>Krishna Nikam</div>
+            <div><span class="block text-slate-500">Nationality</span>India</div>
+            <div><span class="block text-slate-500">Gender</span>Male</div>
+            <div><span class="block text-slate-500">Marital Status</span>Unmarried</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. SKILLS MATRIX — FULL-WIDTH TABBED SHOWCASE (#skills)
+         ====================================================================== -->
+    <section id="skills" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto reveal">
+      <div class="text-center mb-10">
+        <span class="font-mono text-xs uppercase tracking-widest text-sky-400">02 // Capabilities</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Skills Matrix</h2>
+        <p class="text-sm text-slate-400 mt-2">Exact resume skills paired with active coursework and engineering tools.</p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2.5 mb-8">
+        <button type="button" data-skill-tab="resume"
+          class="skill-tab-btn px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-semibold bg-gradient-to-r from-sky-500 to-purple-600 text-white shadow">
+          Core Resume Skills
+        </button>
+        <button type="button" data-skill-tab="coursework"
+          class="skill-tab-btn px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-semibold electric-card text-slate-300 hover:text-sky-300">
+          Coursework &amp; Tools
+        </button>
+      </div>
+
+      <div id="skills-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ======================================================================
+         4. FILTERABLE PROJECTS SHOWCASE & DEEP-DIVE MODALS (#projects)
+         ====================================================================== -->
+    <section id="projects" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal">
+      <div class="text-center mb-10">
+        <span class="font-mono text-xs uppercase tracking-widest text-sky-400">03 // Portfolio</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Projects &amp; Academic Labs</h2>
+        <p class="text-sm text-slate-400 mt-2">Click any card to open a deep-dive architecture diagram and code snippet.</p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2 mb-9">
+        <button type="button" data-filter="all" class="project-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold bg-gradient-to-r from-sky-500 to-purple-600 text-white shadow">All (6)</button>
+        <button type="button" data-filter="web-mobile" class="project-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold electric-card text-slate-300 hover:text-sky-300">Web &amp; Mobile</button>
+        <button type="button" data-filter="systems" class="project-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold electric-card text-slate-300 hover:text-sky-300">Systems &amp; Low-Level</button>
+        <button type="button" data-filter="core-cs" class="project-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold electric-card text-slate-300 hover:text-sky-300">Core CS &amp; Logic</button>
+      </div>
+
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ======================================================================
+         5. EDUCATION & QUALIFICATIONS (#education)
+         ====================================================================== -->
+    <section id="education" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto reveal">
+      <div class="text-center mb-10">
+        <span class="font-mono text-xs uppercase tracking-widest text-sky-400">04 // Academic Track</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Education &amp; Qualifications</h2>
+      </div>
+
+      <!-- Exact Resume Qualification Table -->
+      <div class="electric-card rounded-2xl overflow-hidden mb-10">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-900/90 font-mono text-xs uppercase text-slate-400">
+              <tr>
+                <th class="px-5 py-3.5">S.No.</th>
+                <th class="px-5 py-3.5">Qualification</th>
+                <th class="px-5 py-3.5">University / Board</th>
+                <th class="px-5 py-3.5">Year</th>
+                <th class="px-5 py-3.5">Per %</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              <tr class="hover:bg-sky-500/5 transition-colors">
+                <td class="px-5 py-4 font-mono text-slate-400">1</td>
+                <td class="px-5 py-4 font-semibold text-stormWhite">SSC</td>
+                <td class="px-5 py-4 text-slate-300">Mahankali Vidyanikrtan, Kavathemahankal</td>
+                <td class="px-5 py-4 font-mono text-slate-300">2023</td>
+                <td class="px-5 py-4 font-mono font-bold text-purple-300">86.80%</td>
+              </tr>
+              <tr class="hover:bg-sky-500/5 transition-colors">
+                <td class="px-5 py-4 font-mono text-slate-400">2</td>
+                <td class="px-5 py-4 font-semibold text-stormWhite">HSC</td>
+                <td class="px-5 py-4 text-slate-300">Mahankali Vidyanikrtan, Kavathemahankal</td>
+                <td class="px-5 py-4 font-mono text-slate-300">2025</td>
+                <td class="px-5 py-4 font-mono font-bold text-indigo-300">72.83%</td>
+              </tr>
+              <tr class="hover:bg-sky-500/5 transition-colors">
+                <td class="px-5 py-4 font-mono text-slate-400">3</td>
+                <td class="px-5 py-4 font-semibold text-stormWhite">1st year B tech</td>
+                <td class="px-5 py-4 text-slate-300">Tatyasaheb Kore Institute of Engineering and Technology</td>
+                <td class="px-5 py-4 font-mono text-slate-300">2026</td>
+                <td class="px-5 py-4 font-mono font-bold text-sky-300">9.1 CGPA</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Vertical Electric-Lit Academic Timeline -->
+      <div class="relative border-l-2 border-sky-500/40 ml-3 sm:ml-6 space-y-6">
+        <div class="relative pl-7 sm:pl-10">
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-sky-400 shadow-cyan-glow"></span>
+          <div class="electric-card rounded-2xl p-5">
+            <span class="font-mono text-xs text-sky-300">2026 – Present</span>
+            <h3 class="font-bold text-base text-stormWhite mt-1">2nd Year B.Tech CSE</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Tatyasaheb Kore Institute of Engineering and Technology (TKIET), Warananagar — Building core software engineering, DSA, Digital Logic, and Intel 8086 fundamentals.</p>
+          </div>
+        </div>
+        <div class="relative pl-7 sm:pl-10">
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-emerald-400"></span>
+          <div class="electric-card rounded-2xl p-5">
+            <span class="font-mono text-xs text-emerald-300">2025 – 2026</span>
+            <h3 class="font-bold text-base text-stormWhite mt-1">1st Year B.Tech Completed — 9.1 CGPA</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Tatyasaheb Kore Institute of Engineering and Technology — Strong academic foundation in C programming, engineering sciences, and problem solving.</p>
+          </div>
+        </div>
+        <div class="relative pl-7 sm:pl-10">
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-indigo-400"></span>
+          <div class="electric-card rounded-2xl p-5">
+            <span class="font-mono text-xs text-indigo-300">2025</span>
+            <h3 class="font-bold text-base text-stormWhite mt-1">HSC — 72.83%</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Mahankali Vidyanikrtan, Kavathemahankal</p>
+          </div>
+        </div>
+        <div class="relative pl-7 sm:pl-10">
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-purple-500"></span>
+          <div class="electric-card rounded-2xl p-5">
+            <span class="font-mono text-xs text-purple-300">2023</span>
+            <h3 class="font-bold text-base text-stormWhite mt-1">SSC — 86.80%</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Mahankali Vidyanikrtan, Kavathemahankal</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. CONTACT SECTION (#contact)
+         ====================================================================== -->
+    <section id="contact" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto reveal">
+      <div class="text-center mb-10">
+        <span class="font-mono text-xs uppercase tracking-widest text-sky-400">05 // Reach Out</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Contact</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-2 space-y-4">
+          <div class="electric-card rounded-2xl p-5">
+            <div class="font-mono text-[11px] uppercase text-slate-500 mb-1">Mobile</div>
+            <div class="flex items-center justify-between gap-2">
+              <a href="tel:7498027048" class="font-mono text-sm text-stormWhite hover:text-sky-300">7498027048</a>
+              <button type="button" data-copy="7498027048" class="copy-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-mono bg-sky-500/15 text-sky-300 hover:bg-sky-500/25">Copy</button>
+            </div>
+          </div>
+          <div class="electric-card rounded-2xl p-5">
+            <div class="font-mono text-[11px] uppercase text-slate-500 mb-1">Email</div>
+            <div class="flex items-center justify-between gap-2">
+              <a href="mailto:prathameshnikam387@gmail.com" class="font-mono text-xs sm:text-sm text-sky-300 hover:underline truncate">prathameshnikam387@gmail.com</a>
+              <button type="button" data-copy="prathameshnikam387@gmail.com" class="copy-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-mono bg-sky-500/15 text-sky-300 hover:bg-sky-500/25">Copy</button>
+            </div>
+          </div>
+          <div class="electric-card rounded-2xl p-5">
+            <div class="font-mono text-[11px] uppercase text-slate-500 mb-1">Address</div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              45 Kuchi Road, Kale Plot, Kavathemahankal, Kavathemahankal - 416405
+            </p>
+          </div>
+        </div>
+
+        <form id="contact-form" novalidate class="lg:col-span-3 electric-card rounded-2xl p-6 sm:p-7 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input id="c-name" type="text" required placeholder="Your Name *" class="w-full px-4 py-3 rounded-xl text-sm bg-slate-900/80 text-stormWhite border border-slate-700 focus:border-sky-400 focus:outline-none placeholder-slate-500" />
+            <input id="c-email" type="email" required placeholder="Your Email *" class="w-full px-4 py-3 rounded-xl text-sm bg-slate-900/80 text-stormWhite border border-slate-700 focus:border-sky-400 focus:outline-none placeholder-slate-500" />
+          </div>
+          <input id="c-subject" type="text" placeholder="Subject" class="w-full px-4 py-3 rounded-xl text-sm bg-slate-900/80 text-stormWhite border border-slate-700 focus:border-sky-400 focus:outline-none placeholder-slate-500" />
+          <textarea id="c-msg" rows="4" required placeholder="Write your message... *" class="w-full px-4 py-3 rounded-xl text-sm bg-slate-900/80 text-stormWhite border border-slate-700 focus:border-sky-400 focus:outline-none placeholder-slate-500 resize-none"></textarea>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="submit" class="flex-1 py-3 rounded-xl font-semibold text-sm bg-gradient-to-r from-sky-500 to-purple-600 text-white shadow hover:shadow-cyan-glow transition-all">
+              Send Message
+            </button>
+            <a href="mailto:prathameshnikam387@gmail.com" class="px-5 py-3 rounded-xl text-center font-mono text-xs font-semibold electric-card text-sky-300 hover:border-sky-400/60">
+              mailto: Fallback
+            </a>
+          </div>
+          <p class="text-[11px] font-mono text-slate-500 text-center">Demo frontend form with instant validation toast &amp; direct mailto fallback link.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 py-7 px-4 text-center font-mono text-xs text-slate-500">
+    <p>&copy; 2026 Prathamesh Krishna Nikam · TKIET Warananagar</p>
+  </footer>
+
+  <!-- ========================================================================
+       FIXED BOTTOM IDE STATUS BAR (With Toggleable Binary / Hex Clock)
+       ======================================================================== -->
+  <div id="ide-status-bar" class="fixed bottom-0 left-0 right-0 z-40 h-8 px-3 sm:px-4 bg-[#070b14] border-t border-sky-500/25 text-slate-300 flex items-center justify-between font-mono text-[10px] sm:text-[11px]">
+    <div class="flex items-center gap-3 overflow-hidden whitespace-nowrap">
+      <span class="text-sky-400 font-semibold">PKN-PORTFOLIO</span>
+      <span class="hidden sm:inline text-slate-400">C / Python / C++</span>
+      <span class="hidden md:inline text-slate-500">UTF-8</span>
+      <span class="hidden lg:inline text-slate-400">Kavathemahankal, IN</span>
+    </div>
+    <div class="flex items-center gap-3 shrink-0">
+      <button type="button" id="clock-mode-btn" title="Toggle Clock Format (Hex / Binary)" class="text-sky-300 hover:text-white transition-colors">
+        <span id="status-clock">00:00:00 | 0x00000</span>
+      </button>
+      <button type="button" id="status-storm-btn" class="text-purple-300 hover:text-sky-300 transition-colors">
+        ⚡ STORM: <span id="status-storm-label">AUTO</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       VS CODE-STYLE COMMAND PALETTE (Ctrl+K / ⌘K)
+       ======================================================================== -->
+  <div id="palette-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-20 px-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl overflow-hidden bg-[#0a0f1c] border border-sky-500/40 shadow-2xl text-slate-100">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-slate-800">
+        <span class="text-sky-400 font-mono text-sm">&gt;</span>
+        <input id="palette-input" type="text" placeholder="Search sections or actions..."
+          class="w-full bg-transparent text-sm font-mono focus:outline-none placeholder-slate-500" />
+        <button id="close-palette-btn" type="button" class="text-slate-400 hover:text-white text-xs font-mono">ESC</button>
+      </div>
+      <div id="palette-list" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       PROJECT DEEP-DIVE ARCHITECTURE MODAL
+       ======================================================================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto electric-card rounded-2xl p-6 sm:p-8 border border-sky-500/40 shadow-2xl">
+      <button id="close-project-modal" type="button" aria-label="Close Project Modal"
+        class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-800/80 text-slate-200 hover:text-sky-300 flex items-center justify-center">✕</button>
+      <div id="project-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       FORMAL PRINTABLE A4 RESUME MODAL
+       ======================================================================== -->
+  <div id="resume-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-300">
+      <div class="no-print sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 bg-slate-100 border-b border-slate-300 text-slate-800">
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="font-mono text-xs sm:text-sm font-bold">Prathamesh_Krishna_Nikam_Resume.pdf</span>
+          <label class="inline-flex items-center gap-2 text-xs font-mono cursor-pointer select-none">
+            <input id="toggle-resume-projects" type="checkbox" class="rounded border-slate-400 text-sky-600 focus:ring-sky-500" />
+            <span>Include Portfolio Projects</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="print-resume-btn" type="button" class="px-4 py-1.5 rounded-xl text-xs font-mono font-semibold bg-gradient-to-r from-sky-600 to-purple-600 text-white">Print / Save as PDF</button>
+          <button id="close-resume-modal" type="button" class="w-8 h-8 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 flex items-center justify-center">✕</button>
+        </div>
+      </div>
+
+      <div id="printable-resume" class="bg-white text-slate-900 p-8 sm:p-12 space-y-5 text-[13px] leading-relaxed font-sans">
+        <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Prathamesh Krishna Nikam</h1>
+            <p class="text-sm font-semibold text-sky-700 mt-0.5">2nd Year Computer Engineer</p>
+          </div>
+          <div class="text-xs text-slate-700 sm:text-right space-y-0.5">
+            <div>45 Kuchi Road, Kale Plot, Kavathemahankal - 416405</div>
+            <div><strong>Mob No.:</strong> 7498027048</div>
+            <div><strong>Email Id:</strong> prathameshnikam387@gmail.com</div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-widest bg-slate-100 px-3 py-1 border-l-4 border-sky-700 mb-2">Career Objective</h2>
+          <p class="text-slate-700">Seeking a position in a dynamic organization where I can launch my career, develop a strong skill set, and contribute to the company's success by learning and growing within the role.</p>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-widest bg-slate-100 px-3 py-1 border-l-4 border-sky-700 mb-2">Academic Qualification</h2>
+          <table class="w-full border-collapse border border-slate-300 text-xs">
+            <thead class="bg-slate-50">
+              <tr>
+                <th class="border border-slate-300 px-3 py-2 text-left">S.No.</th>
+                <th class="border border-slate-300 px-3 py-2 text-left">Qualification</th>
+                <th class="border border-slate-300 px-3 py-2 text-left">University / Board</th>
+                <th class="border border-slate-300 px-3 py-2 text-left">Year</th>
+                <th class="border border-slate-300 px-3 py-2 text-left">Per %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-slate-300 px-3 py-2">1</td>
+                <td class="border border-slate-300 px-3 py-2 font-semibold">SSC</td>
+                <td class="border border-slate-300 px-3 py-2">Mahankali Vidyanikrtan, Kavathemahankal</td>
+                <td class="border border-slate-300 px-3 py-2">2023</td>
+                <td class="border border-slate-300 px-3 py-2 font-semibold">86.80%</td>
+              </tr>
+              <tr>
+                <td class="border border-slate-300 px-3 py-2">2</td>
+                <td class="border border-slate-300 px-3 py-2 font-semibold">HSC</td>
+                <td class="border border-slate-300 px-3 py-2">Mahankali Vidyanikrtan, Kavathemahankal</td>
+                <td class="border border-slate-300 px-3 py-2">2025</td>
+                <td class="border border-slate-300 px-3 py-2 font-semibold">72.83%</td>
+              </tr>
+              <tr>
+                <td class="border border-slate-300 px-3 py-2">3</td>
+                <td class="border border-slate-300 px-3 py-2 font-semibold">1st year B tech</td>
+                <td class="border border-slate-300 px-3 py-2">Tatyasaheb Kore Institute of Engineering and Technology</td>
+                <td class="border border-slate-300 px-3 py-2">2026</td>
+                <td class="border border-slate-300 px-3 py-2 font-semibold">9.1 CGPA</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="resume-projects-section" class="hidden">
+          <h2 class="text-xs font-bold uppercase tracking-widest bg-slate-100 px-3 py-1 border-l-4 border-sky-700 mb-2">Academic Projects</h2>
+          <ul class="list-disc list-inside space-y-1 text-xs text-slate-700">
+            <li><strong>Online Hospital Appointment Booking System:</strong> Field project designing web workflow and patient-doctor booking modules under Prof. I. I. Tamboli at TKIET.</li>
+            <li><strong>Women Safety SOS Application:</strong> Multi-platform prototype across Python (Tkinter + Twilio), Java Swing, and Android Studio for emergency SMS to 3 contacts and police station calling.</li>
+            <li><strong>SimpleCarGame 2D Traffic Racer:</strong> Modified Java Swing 2D racing game with traffic spawning, collision handling, and scrolling scenery.</li>
+            <li><strong>Digital Logic Design Lab Suite:</strong> BCD-to-7-segment decoders, K-map minimization, 8-to-3 encoders, 3-to-8 decoders, SR/JK flip-flops, and shift registers.</li>
+            <li><strong>Intel 8086 Assembly Programs:</strong> Low-level 8086 assembly routines for register ops, arithmetic, loops, and memory addressing.</li>
+            <li><strong>C &amp; DSA Fundamentals Archive:</strong> C &amp; Data Structures coursework covering infix-to-postfix conversion, AVL trees, and BFS/DFS concepts.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-widest bg-slate-100 px-3 py-1 border-l-4 border-sky-700 mb-2">Skills</h2>
+          <ul class="list-disc list-inside grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-700">
+            <li>Basic Knowledge of Computer</li>
+            <li>C language</li>
+            <li>basic Python language</li>
+            <li>Basic of OOP in C++</li>
+            <li>Core conversational skills</li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-widest bg-slate-100 px-3 py-1 border-l-4 border-sky-700 mb-2">Work Experience</h2>
+          <ul class="list-disc list-inside text-slate-700"><li>Fresher</li></ul>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-widest bg-slate-100 px-3 py-1 border-l-4 border-sky-700 mb-2">Personal Information</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 text-xs text-slate-700">
+            <div class="flex"><span class="w-36 font-semibold">Father's Name</span><span>: Krishna Nikam</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Date of Birth</span><span>: 2007-08-05</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Language Known</span><span>: Marathi, Hindi And English</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Gender</span><span>: Male</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Nationality</span><span>: India</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Marital Status</span><span>: Unmarried</span></div>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <h2 class="text-xs font-bold uppercase tracking-widest bg-slate-100 px-3 py-1 border-l-4 border-sky-700 mb-2">Declaration</h2>
+          <p class="text-slate-700 mb-8">I hereby declared that the above information given by me is true to best of my Knowledge.</p>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-xs">
+            <div class="space-y-1">
+              <div><strong>Date:</strong> ______________</div>
+              <div><strong>Place:</strong> Kavathemahankal</div>
+            </div>
+            <div class="font-bold sm:text-right">(Prathamesh Krishna Nikam)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-12 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT ENGINE
+       ======================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. FAST SKIPPABLE BOOT PRELOADER (< 1.2s)
+         ---------------------------------------------------------------------- */
+      const preloader = document.getElementById('preloader');
+      let bootDismissed = false;
+      function dismissBoot() {
+        if (bootDismissed) return;
+        bootDismissed = true;
+        preloader.style.opacity = '0';
+        setTimeout(() => preloader.remove(), 380);
+      }
+      document.getElementById('skip-preloader-btn').addEventListener('click', dismissBoot);
+      setTimeout(dismissBoot, 950);
+
+      /* ----------------------------------------------------------------------
+         2. TOAST & SAFE CLIPBOARD COPY
+         ---------------------------------------------------------------------- */
+      function showToast(msg, type = 'success') {
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const cls = type === 'error' ? 'border-rose-500/60 text-rose-200'
+                  : type === 'info' ? 'border-purple-400/60 text-purple-200'
+                  : 'border-sky-400/60 text-sky-200';
+        el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl bg-[#0a0f1c]/95 backdrop-blur border ${cls} font-mono text-xs shadow-2xl translate-y-2 opacity-0 transition-all duration-300`;
+        el.textContent = msg;
+        box.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+        setTimeout(() => {
+          el.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      }
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(`Copied: ${text}`); }
+        catch (e) { showToast('Copy failed', 'error'); }
+        document.body.removeChild(ta);
+      }
+      document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
+
+      /* ----------------------------------------------------------------------
+         3. OPTIONAL WEB AUDIO API CRACK/ZAP THUNDER SFX (Default OFF)
+         ---------------------------------------------------------------------- */
+      let sfxEnabled = false;
+      let audioCtx = null;
+      const sfxLabel = document.getElementById('sfx-label');
+      function toggleSFX() {
+        sfxEnabled = !sfxEnabled;
+        sfxLabel.textContent = sfxEnabled ? '🔊 SFX' : '🔇 SFX';
+        if (sfxEnabled && !audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        showToast(`Storm SFX: ${sfxEnabled ? 'ON' : 'OFF'}`, 'info');
+      }
+      document.getElementById('sfx-toggle-btn').addEventListener('click', toggleSFX);
+
+      function playZapSFX(intensity = 0.22) {
+        if (!sfxEnabled || !audioCtx) return;
+        try {
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const duration = 0.22;
+          const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * duration, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < data.length; i++) {
+            const env = Math.exp(-i / (audioCtx.sampleRate * 0.055));
+            data[i] = (Math.random() * 2 - 1) * env * intensity;
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1100;
+          filter.Q.value = 1.6;
+          src.connect(filter);
+          filter.connect(audioCtx.destination);
+          src.start();
+        } catch (e) {}
+      }
+
+      /* ----------------------------------------------------------------------
+         4. PROCEDURAL FRACTAL LIGHTNING & PCB CIRCUIT CANVAS ENGINE
+         ---------------------------------------------------------------------- */
+      const lCanvas = document.getElementById('lightning-canvas');
+      const lCtx = lCanvas.getContext('2d');
+      const skyFlash = document.getElementById('sky-flash');
+      const stormLabel = document.getElementById('storm-label');
+      const statusStormLabel = document.getElementById('status-storm-label');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stormModes = ['AUTO', 'HIGH', 'OFF'];
+      let stormIdx = prefersReduced ? 2 : 0;
+
+      function syncStormLabels() {
+        stormLabel.textContent = stormModes[stormIdx];
+        statusStormLabel.textContent = stormModes[stormIdx];
+      }
+      syncStormLabels();
+
+      function cycleStorm() {
+        stormIdx = (stormIdx + 1) % stormModes.length;
+        syncStormLabels();
+        showToast(`Storm Mode: ${stormModes[stormIdx]}`, 'info');
+      }
+      document.getElementById('storm-toggle-btn').addEventListener('click', cycleStorm);
+      document.getElementById('status-storm-btn').addEventListener('click', cycleStorm);
+
+      let nodes = [];
+      let bolts = [];
+      let sparks = [];
+      const pointer = { x: null, y: null };
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeLightning() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        lCanvas.width = w * dpr;
+        lCanvas.height = h * dpr;
+        lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        nodes = [];
+        const count = Math.min(50, Math.floor((w * h) / 24000));
+        for (let i = 0; i < count; i++) {
+          nodes.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.38,
+            vy: (Math.random() - 0.5) * 0.38,
+            r: Math.random() * 1.7 + 0.9
+          });
+        }
+      }
+      window.addEventListener('resize', resizeLightning);
+      resizeLightning();
+
+      function buildFractalPath(x1, y1, x2, y2, displace, out) {
+        if (displace < 4) { out.push({ x1, y1, x2, y2 }); return; }
+        const mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * displace;
+        const my = (y1 + y2) * 0.5 + (Math.random() - 0.5) * displace;
+        buildFractalPath(x1, y1, mx, my, displace * 0.54, out);
+        buildFractalPath(mx, my, x2, y2, displace * 0.54, out);
+      }
+
+      function spawnBolt(x1, y1, x2, y2, isMain = true) {
+        if (bolts.length > 14) bolts.shift();
+        const segs = [];
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        buildFractalPath(x1, y1, x2, y2, Math.min(90, dist * 0.24), segs);
+        bolts.push({ segs, alpha: 1, decay: isMain ? 0.036 : 0.06, width: isMain ? 2.5 : 1.15, isMain });
+        if (isMain && segs.length > 6) {
+          const branches = Math.random() > 0.4 ? 2 : 1;
+          for (let b = 0; b < branches; b++) {
+            const pick = segs[Math.floor(segs.length * (0.25 + Math.random() * 0.5))];
+            const bx = pick.x2 + (Math.random() - 0.5) * 140;
+            const by = pick.y2 + Math.random() * 110 + 28;
+            const bSegs = [];
+            buildFractalPath(pick.x2, pick.y2, bx, by, 32, bSegs);
+            bolts.push({ segs: bSegs, alpha: 0.78, decay: 0.055, width: 1.2, isMain: false });
+          }
+        }
+      }
+
+      function spawnSparks(x, y, count = 18) {
+        for (let i = 0; i < count; i++) {
+          if (sparks.length > 120) sparks.shift();
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 4.4 + 1.2;
+          sparks.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.1,
+            alpha: 1,
+            color: Math.random() > 0.42 ? '#38bdf8' : '#a855f7'
+          });
+        }
+      }
+
+      function triggerStrike(targetX = Math.random() * window.innerWidth, targetY = window.innerHeight * (0.3 + Math.random() * 0.5), withSound = true) {
+        if (stormModes[stormIdx] === 'OFF') return;
+        const startX = targetX + (Math.random() - 0.5) * 180;
+        spawnBolt(startX, 0, targetX, targetY, true);
+        spawnSparks(targetX, targetY, 18);
+        skyFlash.style.opacity = '0.9';
+        setTimeout(() => { skyFlash.style.opacity = '0'; }, 90);
+        if (withSound) playZapSFX(0.24);
+      }
+
+      window.addEventListener('click', e => {
+        if (e.target.closest('button, a, input, textarea, .electric-card, #project-modal, #resume-modal, #palette-modal')) return;
+        triggerStrike(e.clientX, e.clientY, true);
+      });
+
+      window.addEventListener('mousemove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+      window.addEventListener('touchmove', e => {
+        if (e.touches[0]) { pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; }
+      }, { passive: true });
+      window.addEventListener('mouseleave', () => { pointer.x = null; pointer.y = null; });
+
+      setInterval(() => {
+        const mode = stormModes[stormIdx];
+        if (mode === 'OFF') return;
+        const chance = mode === 'HIGH' ? 0.68 : 0.28;
+        if (Math.random() < chance && nodes.length > 2) {
+          if (Math.random() < (mode === 'HIGH' ? 0.58 : 0.24)) {
+            triggerStrike(undefined, undefined, false);
+          } else {
+            const a = nodes[Math.floor(Math.random() * nodes.length)];
+            const b = nodes[Math.floor(Math.random() * nodes.length)];
+            if (Math.hypot(a.x - b.x, a.y - b.y) < 220) spawnBolt(a.x, a.y, b.x, b.y, false);
+          }
+        }
+      }, 1750);
+
+      function renderLightningLoop() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        lCtx.clearRect(0, 0, w, h);
+        const mode = stormModes[stormIdx];
+
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (mode !== 'OFF') {
+            n.x += n.vx; n.y += n.vy;
+            if (n.x < 0 || n.x > w) n.vx *= -1;
+            if (n.y < 0 || n.y > h) n.vy *= -1;
+          }
+          lCtx.beginPath();
+          lCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          lCtx.fillStyle = 'rgba(56, 189, 248, 0.48)';
+          lCtx.fill();
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const d = Math.hypot(n.x - m.x, n.y - m.y);
+            if (d < 130) {
+              lCtx.beginPath();
+              lCtx.moveTo(n.x, n.y);
+              lCtx.lineTo(m.x, m.y);
+              lCtx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / 130) * 0.12})`;
+              lCtx.lineWidth = 0.8;
+              lCtx.stroke();
+            }
+          }
+        }
+
+        // Interactive cursor mini arcs
+        if (mode !== 'OFF' && pointer.x !== null && pointer.y !== null) {
+          const near = nodes
+            .map(n => ({ n, d: Math.hypot(pointer.x - n.x, pointer.y - n.y) }))
+            .filter(o => o.d < 165)
+            .sort((a, b) => a.d - b.d)
+            .slice(0, 3);
+          near.forEach(({ n }) => {
+            const arcSegs = [];
+            buildFractalPath(pointer.x, pointer.y, n.x, n.y, 15, arcSegs);
+            lCtx.beginPath();
+            arcSegs.forEach(s => { lCtx.moveTo(s.x1, s.y1); lCtx.lineTo(s.x2, s.y2); });
+            lCtx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+            lCtx.lineWidth = 1.05;
+            lCtx.stroke();
+          });
+        }
+
+        // Fractal bolts
+        for (let i = bolts.length - 1; i >= 0; i--) {
+          const b = bolts[i];
+          lCtx.save();
+          lCtx.globalAlpha = b.alpha;
+          lCtx.beginPath();
+          b.segs.forEach(s => { lCtx.moveTo(s.x1, s.y1); lCtx.lineTo(s.x2, s.y2); });
+          lCtx.strokeStyle = b.isMain ? '#38bdf8' : '#a855f7';
+          lCtx.lineWidth = b.width * 3.4;
+          lCtx.shadowColor = b.isMain ? '#38bdf8' : '#a855f7';
+          lCtx.shadowBlur = 16;
+          lCtx.stroke();
+
+          lCtx.strokeStyle = '#f0f9ff';
+          lCtx.lineWidth = b.width * 0.85;
+          lCtx.shadowBlur = 0;
+          lCtx.stroke();
+          lCtx.restore();
+          b.alpha -= b.decay;
+          if (b.alpha <= 0) bolts.splice(i, 1);
+        }
+
+        // Sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.14; sp.alpha -= 0.028;
+          if (sp.alpha <= 0) { sparks.splice(i, 1); continue; }
+          lCtx.save();
+          lCtx.globalAlpha = sp.alpha;
+          lCtx.fillStyle = sp.color;
+          lCtx.beginPath();
+          lCtx.arc(sp.x, sp.y, 1.8, 0, Math.PI * 2);
+          lCtx.fill();
+          lCtx.restore();
+        }
+
+        requestAnimationFrame(renderLightningLoop);
+      }
+      renderLightningLoop();
+
+      /* ----------------------------------------------------------------------
+         5. NAVBAR SCROLL, VOLTAGE TOP RAIL & MOBILE MENU
+         ---------------------------------------------------------------------- */
+      const navbar = document.getElementById('navbar');
+      const vTopFill = document.getElementById('voltage-top-fill');
+      const mobileMenu = document.getElementById('mobile-menu');
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        navbar.classList.toggle('electric-card', y > 24);
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        vTopFill.style.width = `${Math.min(100, (y / maxScroll) * 100)}%`;
+      });
+
+      /* ----------------------------------------------------------------------
+         6. HERO TYPEWRITER & RUN BUTTON
+         ---------------------------------------------------------------------- */
+      const roles = [
+        '2nd Year Computer Engineer',
+        'C & Python Developer',
+        'C++ OOP Learner',
+        'B.Tech CSE Student at TKIET'
+      ];
+      const twEl = document.getElementById('typewriter-text');
+      let rI = 0, cI = 0, del = false;
+      function tickTW() {
+        const word = roles[rI];
+        if (!del) {
+          twEl.textContent = word.slice(0, ++cI);
+          if (cI === word.length) { del = true; setTimeout(tickTW, 1700); return; }
+        } else {
+          twEl.textContent = word.slice(0, --cI);
+          if (cI === 0) { del = false; rI = (rI + 1) % roles.length; }
+        }
+        setTimeout(tickTW, del ? 35 : 68);
+      }
+      tickTW();
+
+      document.getElementById('run-hero-code-btn').addEventListener('click', () => {
+        document.getElementById('hero-console').classList.remove('hidden');
+        const rect = document.getElementById('hero-ide-card').getBoundingClientRect();
+        spawnBolt(rect.left + 20, rect.top + 10, rect.right - 20, rect.bottom - 10, true);
+        playZapSFX(0.18);
+        showToast('Compiled prathamesh.c successfully ⚡');
+      });
+
+      /* ----------------------------------------------------------------------
+         7. SCROLL REVEAL
+         ---------------------------------------------------------------------- */
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+      /* ----------------------------------------------------------------------
+         8. FULL-WIDTH TABBED SKILLS MATRIX (No Heatmap, Honest Labels)
+         ---------------------------------------------------------------------- */
+      const skillsData = {
+        resume: [
+          { icon: '💻', name: 'Basic Knowledge of Computer', tag: 'Core', desc: 'Operating systems, file management, troubleshooting, and core hardware/software fundamentals.' },
+          { icon: '⚙️', name: 'C language', tag: 'Active', desc: 'Control flow, arrays, pointers, structures, functions, and foundational programming labs.' },
+          { icon: '🐍', name: 'basic Python language', tag: 'Foundational', desc: 'Clean syntax, loops, functions, scripting, and Tkinter/Twilio prototyping.' },
+          { icon: '🧩', name: 'Basic of OOP in C++', tag: 'Foundational', desc: 'Classes, objects, constructors, encapsulation, and inheritance basics.' },
+          { icon: '🗣️', name: 'Core conversational skills', tag: 'Core', desc: 'Clear communication, active listening, presentations, and teamwork in English, Hindi, and Marathi.' }
+        ],
+        coursework: [
+          { icon: '☕', name: 'Java (Swing & Android Studio)', tag: 'Active', desc: 'Desktop GUIs, SimpleCarGame 2D loop, and Android SOS prototype development.' },
+          { icon: '🔌', name: 'Intel 8086 Assembly', tag: 'Coursework', desc: 'Register operations, arithmetic routines, loops, and memory addressing modes.' },
+          { icon: '🌳', name: 'Data Structures & Algorithms', tag: 'Coursework', desc: 'Infix-to-postfix conversion logic, AVL trees, and BFS/DFS traversal concepts.' },
+          { icon: '🔬', name: 'Digital Logic Design', tag: 'Coursework', desc: 'BCD to 7-segment decoders, K-maps, encoders/decoders, SR/JK flip-flops, and shift registers.' },
+          { icon: '📐', name: 'Software Engineering', tag: 'Coursework', desc: 'Project workflow design, documentation, verification, and validation concepts.' },
+          { icon: '🛠️', name: 'AutoCAD, VS Code & MS Word', tag: 'Tools', desc: 'Engineering graphics, Windows 11 development setup, and structured technical documentation.' }
+        ]
+      };
+      const skillsGrid = document.getElementById('skills-grid');
+      function renderSkills(tab) {
+        skillsGrid.innerHTML = skillsData[tab].map(s => `
+          <div class="electric-card rounded-2xl p-6 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-xl">${s.icon}</span>
+                <span class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">${s.tag}</span>
+              </div>
+              <h3 class="font-bold text-base text-stormWhite mb-1.5">${s.name}</h3>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">${s.desc}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.querySelectorAll('.skill-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.skill-tab-btn').forEach(b => {
+            b.className = 'skill-tab-btn px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-semibold electric-card text-slate-300 hover:text-sky-300';
+          });
+          btn.className = 'skill-tab-btn px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-semibold bg-gradient-to-r from-sky-500 to-purple-600 text-white shadow';
+          renderSkills(btn.dataset.skillTab);
+        });
+      });
+      renderSkills('resume');
+
+      /* ----------------------------------------------------------------------
+         9. FILTERABLE PROJECTS (6) & DEEP-DIVE ARCHITECTURE MODALS
+         ---------------------------------------------------------------------- */
+      const projects = [
+        {
+          id: 'hospital', category: 'web-mobile', badge: 'Web & Mobile',
+          title: 'Online Hospital Appointment Booking System',
+          summary: 'Field project designing web workflow, patient-doctor booking modules, and documentation under guidance of Prof. I. I. Tamboli at TKIET.',
+          stack: ['Web Workflow', 'Patient/Doctor Modules', 'Documentation'],
+          problem: 'Reduces manual outpatient queues by organizing patient registration, doctor slot lookup, and appointment scheduling into a clean structured web workflow.',
+          diagram: `[Patient Portal] --> [Doctor Schedule] --> [Slot Reservation]\n[Admin Module]   --> [Manage Records]  <-- [Booking Confirmation]`,
+          outcomes: 'Practiced requirements gathering, modular system design, and academic project documentation under faculty guidance.',
+          lang: 'javascript',
+          code: `function bookSlot(patient, doctor, slot) {\n  if (!doctor.slots.includes(slot)) return { ok: false };\n  doctor.slots = doctor.slots.filter(s => s !== slot);\n  return { ok: true, msg: \`Confirmed \${patient} @ \${slot}\` };\n}`
+        },
+        {
+          id: 'sos', category: 'web-mobile', badge: 'Web & Mobile',
+          title: 'Women Safety SOS Application',
+          summary: 'Multi-platform prototype across Python (Tkinter + Twilio), Java Swing, and Android Studio featuring emergency SMS alerts to 3 contacts, live location sharing, and police station calling.',
+          stack: ['Python', 'Tkinter', 'Twilio', 'Java Swing', 'Android Studio'],
+          problem: 'Enables fast one-tap emergency alerts by sending location details via SMS to 3 trusted contacts and providing quick police station calling.',
+          diagram: `[SOS Trigger] --> [Twilio SMS Engine] --> [3 Emergency Contacts]\n              +-> [Live Location URL] +-> [Police Station Call]`,
+          outcomes: 'Gained cross-platform prototyping experience across Python desktop GUIs, Java Swing, and Android Studio.',
+          lang: 'python',
+          code: `def trigger_sos(client, from_num, contacts, loc_url):\n    msg = f"EMERGENCY! Live Location: {loc_url}"\n    for num in contacts[:3]:\n        client.messages.create(body=msg, from_=from_num, to=num)`
+        },
+        {
+          id: 'cargame', category: 'systems', badge: 'Systems & Low-Level',
+          title: 'SimpleCarGame 2D Traffic Racer',
+          summary: 'Modified Java Swing 2D racing game with enemy traffic spawning, collision handling, and scrolling roadside scenery.',
+          stack: ['Java Swing', 'OOP', '2D Game Loop'],
+          problem: 'Implements real-time 2D animation frames, keyboard steering, bounding-box collision checks, and continuous enemy traffic spawning.',
+          diagram: `[Timer Tick] -> [Update Traffic & Road] -> [Collision Check]\n     ^                                            |\n     +------------ [Repaint & Score] <------------+`,
+          outcomes: 'Strengthened OOP fundamentals, event-driven programming, and timer-based 2D rendering in Java.',
+          lang: 'java',
+          code: `public void actionPerformed(ActionEvent e) {\n    for (Rectangle enemy : traffic) {\n        enemy.y += speed;\n        if (enemy.intersects(player)) gameOver = true;\n    }\n    score++; repaint();\n}`
+        },
+        {
+          id: 'dld', category: 'core-cs', badge: 'Core CS & Logic',
+          title: 'Digital Logic Design Lab Suite',
+          summary: 'Circuit implementations covering BCD to 7-segment decoders, Karnaugh map minimization, 8-to-3 encoders, 3-to-8 decoders, SR/JK flip-flops, and shift registers.',
+          stack: ['Digital Logic', 'K-Maps', 'Flip-Flops'],
+          problem: 'Bridges Boolean algebra theory with practical combinational and sequential digital circuits used in computer architecture.',
+          diagram: `[Boolean Truth Table] -> [K-Map Minimization] -> [Logic Gates]\n[Sequential Labs]     -> [SR/JK Flip-Flops]   -> [Shift Registers]`,
+          outcomes: 'Built confidence simplifying logic expressions and tracing combinational/sequential hardware state transitions.',
+          lang: 'text',
+          code: `BCD Input: 0101 (Decimal 5)\n7-Segment Output (a..g): 1 0 1 1 0 1 1\nSR Latch: S=1, R=0 -> Q=1 (Set) | S=0, R=1 -> Q=0 (Reset)`
+        },
+        {
+          id: '8086', category: 'systems', badge: 'Systems & Low-Level',
+          title: 'Intel 8086 Assembly Programs',
+          summary: 'Low-level 8086 microprocessor assembly routines for register operations, arithmetic, loops, and memory addressing.',
+          stack: ['Intel 8086', 'Assembly', 'Registers'],
+          problem: 'Explores how high-level arithmetic and loops map directly to CPU registers, flags, and segmented memory addresses.',
+          diagram: `[AX, BX, CX, DX] -> [ALU Arithmetic Ops] -> [Flags Register]\n[Segment:Offset] -> [Memory Addressing]  -> [Loop Control]`,
+          outcomes: 'Deepened understanding of low-level CPU execution, registers, and instruction-level problem solving.',
+          lang: 'asm',
+          code: `MOV AX, 1234h   ; Load first 16-bit operand\nMOV BX, 0056h   ; Load second 16-bit operand\nADD AX, BX      ; Sum stored in AX\nHLT             ; Halt execution`
+        },
+        {
+          id: 'dsa', category: 'core-cs', badge: 'Core CS & Logic',
+          title: 'C & DSA Fundamentals Archive',
+          summary: 'C programming and Data Structures coursework covering infix-to-postfix conversion logic, AVL trees, and BFS/DFS graph traversal concepts.',
+          stack: ['C Language', 'Data Structures', 'Algorithms'],
+          problem: 'Consolidates core 2nd-year Data Structures & Algorithms coursework into clean, well-structured C reference programs.',
+          diagram: `[Stack] -> [Infix-to-Postfix] | [AVL] -> [Balanced Rotations]\n[Graph] -> [BFS Queue (FIFO) & DFS Stack (LIFO)]`,
+          outcomes: 'Improved pointer comfort, algorithmic thinking, and understanding of time/space trade-offs in C.',
+          lang: 'c',
+          code: `void bfs(int start, int n, int adj[n][n], int vis[n]) {\n    int q[n], f = 0, r = 0;\n    vis[start] = 1; q[r++] = start;\n    while (f < r) {\n        int u = q[f++];\n        for (int v = 0; v < n; v++)\n            if (adj[u][v] && !vis[v]) { vis[v] = 1; q[r++] = v; }\n    }\n}`
+        }
+      ];
+
+      const projGrid = document.getElementById('projects-grid');
+      const projModal = document.getElementById('project-modal');
+      function renderProjects(filter = 'all') {
+        const list = filter === 'all' ? projects : projects.filter(p => p.category === filter);
+        projGrid.innerHTML = list.map(p => `
+          <article data-id="${p.id}" class="project-card cursor-pointer electric-card rounded-2xl p-6 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-lg bg-purple-500/15 text-purple-300 font-semibold">${p.badge}</span>
+                <span class="font-mono text-xs text-slate-400 group-hover:text-sky-300">Inspect ↗</span>
+              </div>
+              <h3 class="text-lg font-bold text-stormWhite mb-2 group-hover:text-sky-300 transition-colors">${p.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">${p.summary}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-3 border-t border-slate-800">
+              ${p.stack.map(t => `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-sky-500/10 text-sky-300">${t}</span>`).join('')}
+            </div>
+          </article>
+        `).join('');
+        document.querySelectorAll('.project-card').forEach(c => c.addEventListener('click', () => openProject(c.dataset.id)));
+      }
+      function openProject(id) {
+        const p = projects.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById('project-modal-content').innerHTML = `
+          <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 font-semibold">${p.badge}</span>
+          <h3 class="text-2xl font-bold text-stormWhite mt-3 mb-4">${p.title}</h3>
+          <div class="space-y-4 text-sm">
+            <div>
+              <div class="font-mono text-[11px] uppercase text-slate-500 mb-1">Overview &amp; Problem Statement</div>
+              <p class="text-slate-300 leading-relaxed">${p.problem}</p>
+            </div>
+            <div>
+              <div class="font-mono text-[11px] uppercase text-slate-500 mb-1">Module / Dataflow Architecture</div>
+              <pre class="p-3.5 rounded-xl bg-slate-900 text-sky-300 font-mono text-xs overflow-x-auto border border-slate-800">${p.diagram}</pre>
+            </div>
+            <div>
+              <div class="font-mono text-[11px] uppercase text-slate-500 mb-1">Key Learning Outcomes</div>
+              <p class="text-slate-300">${p.outcomes}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${p.stack.map(t => `<span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300">${t}</span>`).join('')}
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-[11px] uppercase text-slate-500">Code Snippet (${p.lang})</span>
+                <button type="button" id="modal-copy-code" class="font-mono text-[11px] text-sky-400 hover:underline">Copy Code</button>
+              </div>
+              <pre class="p-3.5 rounded-xl bg-[#05070c] text-slate-200 font-mono text-xs overflow-x-auto border border-slate-800">${p.code.replace(/</g, '&lt;')}</pre>
+            </div>
+          </div>
+        `;
+        document.getElementById('modal-copy-code').addEventListener('click', () => copyText(p.code));
+        projModal.classList.remove('hidden'); projModal.classList.add('flex');
+      }
+      function closeProject() { projModal.classList.add('hidden'); projModal.classList.remove('flex'); }
+      document.getElementById('close-project-modal').addEventListener('click', closeProject);
+      projModal.addEventListener('click', e => { if (e.target === projModal) closeProject(); });
+
+      document.querySelectorAll('.project-filter-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('.project-filter-btn').forEach(x => {
+          x.className = 'project-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold electric-card text-slate-300 hover:text-sky-300';
+        });
+        b.className = 'project-filter-btn px-4 py-2 rounded-xl font-mono text-xs font-semibold bg-gradient-to-r from-sky-500 to-purple-600 text-white shadow';
+        renderProjects(b.dataset.filter);
+      }));
+      renderProjects('all');
+
+      /* ----------------------------------------------------------------------
+         10. RESUME MODAL & COMMAND PALETTE (Ctrl+K / ⌘K)
+         ---------------------------------------------------------------------- */
+      const resumeModal = document.getElementById('resume-modal');
+      function openResume() { mobileMenu.classList.add('hidden'); resumeModal.classList.remove('hidden'); resumeModal.classList.add('flex'); }
+      function closeResume() { resumeModal.classList.add('hidden'); resumeModal.classList.remove('flex'); }
+      document.querySelectorAll('[data-open-resume]').forEach(b => b.addEventListener('click', openResume));
+      document.getElementById('close-resume-modal').addEventListener('click', closeResume);
+      resumeModal.addEventListener('click', e => { if (e.target === resumeModal) closeResume(); });
+      document.getElementById('print-resume-btn').addEventListener('click', () => window.print());
+      document.getElementById('toggle-resume-projects').addEventListener('change', e => {
+        document.getElementById('resume-projects-section').classList.toggle('hidden', !e.target.checked);
+      });
+
+      const paletteModal = document.getElementById('palette-modal');
+      const paletteInput = document.getElementById('palette-input');
+      const paletteList = document.getElementById('palette-list');
+      const paletteActions = [
+        { label: '↓ Go to About', run: () => document.getElementById('about').scrollIntoView({ behavior: 'smooth' }) },
+        { label: '↓ Go to Skills', run: () => document.getElementById('skills').scrollIntoView({ behavior: 'smooth' }) },
+        { label: '↓ Go to Projects', run: () => document.getElementById('projects').scrollIntoView({ behavior: 'smooth' }) },
+        { label: '↓ Go to Education', run: () => document.getElementById('education').scrollIntoView({ behavior: 'smooth' }) },
+        { label: '↓ Go to Contact', run: () => document.getElementById('contact').scrollIntoView({ behavior: 'smooth' }) },
+        { label: '📄 Open Printable A4 Resume', run: () => openResume() },
+        { label: '⚡ Trigger Lightning Strike', run: () => triggerStrike() },
+        { label: '⛈ Cycle Storm Mode (AUTO / HIGH / OFF)', run: () => cycleStorm() },
+        { label: '🔊 Toggle Storm SFX', run: () => toggleSFX() },
+        { label: '✉ Copy Email (prathameshnikam387@gmail.com)', run: () => copyText('prathameshnikam387@gmail.com') },
+        { label: '☎ Copy Phone (7498027048)', run: () => copyText('7498027048') }
+      ];
+      let pActiveIdx = 0;
+      let pFiltered = [...paletteActions];
+
+      function renderPalette(q = '') {
+        pFiltered = paletteActions.filter(a => a.label.toLowerCase().includes(q.toLowerCase()));
+        pActiveIdx = 0;
+        paletteList.innerHTML = pFiltered.map((a, i) => `
+          <button type="button" data-pidx="${i}" class="palette-item w-full text-left px-3 py-2 rounded-xl font-mono text-xs transition-colors ${i === 0 ? 'bg-sky-500/20 text-sky-200' : 'text-slate-300 hover:bg-sky-500/15 hover:text-sky-200'}">${a.label}</button>
+        `).join('') || `<div class="px-3 py-3 font-mono text-xs text-slate-500">No matching commands</div>`;
+        paletteList.querySelectorAll('.palette-item').forEach((btn, idx) => {
+          btn.addEventListener('click', () => { closePalette(); pFiltered[idx].run(); });
+        });
+      }
+      function updatePaletteHighlight() {
+        paletteList.querySelectorAll('.palette-item').forEach((el, i) => {
+          el.classList.toggle('bg-sky-500/20', i === pActiveIdx);
+          el.classList.toggle('text-sky-200', i === pActiveIdx);
+        });
+      }
+      function openPalette() { mobileMenu.classList.add('hidden'); paletteModal.classList.remove('hidden'); paletteModal.classList.add('flex'); paletteInput.value = ''; renderPalette(''); paletteInput.focus(); }
+      function closePalette() { paletteModal.classList.add('hidden'); paletteModal.classList.remove('flex'); }
+      document.getElementById('open-palette-btn').addEventListener('click', openPalette);
+      document.getElementById('mobile-palette-btn').addEventListener('click', openPalette);
+      document.getElementById('close-palette-btn').addEventListener('click', closePalette);
+      paletteModal.addEventListener('click', e => { if (e.target === paletteModal) closePalette(); });
+      paletteInput.addEventListener('input', e => renderPalette(e.target.value));
+      paletteInput.addEventListener('keydown', e => {
+        if (!pFiltered.length) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); pActiveIdx = (pActiveIdx + 1) % pFiltered.length; updatePaletteHighlight(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); pActiveIdx = (pActiveIdx - 1 + pFiltered.length) % pFiltered.length; updatePaletteHighlight(); }
+        else if (e.key === 'Enter') { e.preventDefault(); closePalette(); pFiltered[pActiveIdx].run(); }
+      });
+
+      window.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+        if (e.key === 'Escape') { closePalette(); closeProject(); closeResume(); }
+      });
+
+      /* ----------------------------------------------------------------------
+         11. CONTACT FORM VALIDATION
+         ---------------------------------------------------------------------- */
+      document.getElementById('contact-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('c-name').value.trim();
+        const email = document.getElementById('c-email').value.trim();
+        const msg = document.getElementById('c-msg').value.trim();
+        if (!name || !email || !msg) {
+          showToast('Please fill in Name, Email, and Message (*)', 'error');
+          return;
+        }
+        showToast(`Thanks ${name}! Message validated (demo form).`);
+        e.target.reset();
+      });
+
+      /* ----------------------------------------------------------------------
+         12. LIVE TOGGLEABLE HEX / BINARY CLOCK IN IDE STATUS BAR
+         ---------------------------------------------------------------------- */
+      const statusClockEl = document.getElementById('status-clock');
+      let clockMode = 'hex'; // 'hex' | 'bin'
+      document.getElementById('clock-mode-btn').addEventListener('click', () => {
+        clockMode = clockMode === 'hex' ? 'bin' : 'hex';
+        updateStatusClock();
+        showToast(`Clock format: ${clockMode.toUpperCase()}`, 'info');
+      });
+      function updateStatusClock() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+        const total = h * 3600 + m * 60 + s;
+        if (clockMode === 'hex') {
+          statusClockEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)} | 0x${total.toString(16).toUpperCase().padStart(5, '0')}`;
+        } else {
+          statusClockEl.textContent = `${h.toString(2).padStart(5, '0')}:${m.toString(2).padStart(6, '0')}:${s.toString(2).padStart(6, '0')} BIN`;
+        }
+      }
+      updateStatusClock();
+      setInterval(updateStatusClock, 1000);
+    });
+  </script>
+</body>
+</html>
